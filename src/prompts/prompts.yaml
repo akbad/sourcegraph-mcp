@@ -62,6 +62,10 @@ tools:
     Parameters:
     - repo: Repository path (e.g., "github.com/org/project")
     - path: File or directory path within the repository (optional)
+    - ref: Git reference to fetch from (optional, default: "HEAD"). Accepts any of:
+      - branch name (e.g., "main", "develop", "release-1.29")
+      - tag (e.g., "v1.29.0")
+      - full or short commit SHA (e.g., "abc123def")
 
     Returns:
     - If path is a file: Returns the file content
@@ -87,6 +91,16 @@ tools:
     # Check package configuration
     repo: "github.com/facebook/react"
     path: "package.json"
+
+    # Pin to a specific release tag
+    repo: "github.com/kubernetes/kubernetes"
+    path: "CHANGELOG.md"
+    ref: "v1.29.0"
+
+    # Read a file at a specific commit SHA
+    repo: "github.com/torvalds/linux"
+    path: "README"
+    ref: "abc123def"
 
 # Guides
 guides:

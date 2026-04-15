@@ -246,6 +246,7 @@ Retrieve file contents or explore directory structures from repositories.
 **Parameters**:
 - `repo`: Repo path (e.g., "github.com/org/project")
 - `path`: File or directory path within the repo
+- `ref`: Git reference (branch, tag, or commit SHA). Optional, defaults to `"HEAD"`. Examples: `"main"`, `"v1.29.0"`, `"abc123def"`.
 
 ## Development
 

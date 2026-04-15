@@ -66,6 +66,7 @@ except Exception:
 
 _shutdown_requested = False
 
+
 def signal_handler(sig: int, frame: Any) -> None:
     """
     Handle termination signals (e.g. SIGTERM, SIGINT) for graceful shutdown.
@@ -78,18 +79,19 @@ def signal_handler(sig: int, frame: Any) -> None:
 
 
 @server.tool(description=FETCH_CONTENT_DESCRIPTION)
-async def fetch_content(repo: str, path: str) -> str:
+async def fetch_content(repo: str, path: str, ref: str = "HEAD") -> str:
     if _shutdown_requested:
         logger.info("Shutdown in progress, declining new requests")
         raise ServerShutdownError("Server is shutting down")
 
     try:
-        # Offload main networked call to thread pool
-        result = await asyncio.to_thread(content_fetcher.get_content, repo, path)
+        # Offload main networked call to thread pool; lambda preserves keyword
+        # so we don't have to thread the `depth` default through positionally
+        result = await asyncio.to_thread(lambda: content_fetcher.get_content(repo, path, ref=ref))
         return result
     except ValueError as e:
-        logger.warning(f"Error fetching content from {repo}: {str(e)}")
-        raise ContentFetchError("Invalid arguments: path or repository does not exist") from e
+        logger.warning(f"Error fetching content from {repo}@{ref}: {str(e)}")
+        raise ContentFetchError("Invalid arguments: path, repository, or ref does not exist") from e
     except Exception as e:
         logger.error(f"Unexpected error fetching content: {e}")
         raise ContentFetchError("Error fetching content") from e

@@ -64,6 +64,6 @@ class ContentFetcherProtocol(Protocol):
             File content if path is a file, directory tree if path is a directory
 
         Raises:
-            ValueError: If repository or path does not exist
+            ValueError: If `ref` is empty/whitespace, or if repository/path/ref does not exist
         """
         ...
