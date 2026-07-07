@@ -37,45 +37,55 @@ class SourcegraphContentFetcher(ContentFetcherProtocol):
             repository: Repository path (e.g., "github.com/org/project")
             path: File or directory path (e.g., "src/main.py")
             depth: Tree depth for directory listings
-            ref: Git reference (branch, tag, or commit SHA)
+            ref: Git reference (branch, tag, or commit SHA). Examples:
+                 - "HEAD" (default)
+                 - "main" or "master" (branch names)
+                 - "v1.0.0" (tag)
+                 - "abc123def" (commit SHA)
 
         Returns:
             File content if path is a file, directory tree if path is a directory
 
         Raises:
-            ValueError: If repository or path does not exist
+            ValueError: If `ref` is empty/whitespace, or if repository/path/ref does not exist
         """
+        # reject empty or whitespace-only refs early to surface a clear error
+        # before making a network call
+        if not ref or not ref.strip():
+            raise ValueError("ref parameter cannot be empty")
+        ref = ref.strip()
+
         # Clean repository path for Sourcegraph
         repository = self._clean_repository_path(repository)
 
         if not path:
             try:
-                tree = self._get_sourcegraph_tree(repository, ".", depth)
+                tree = self._get_sourcegraph_tree(repository, ".", depth, ref)
                 return tree
             except ValueError:
                 raise ValueError("invalid arguments the given path or repository does not exist")
 
         # Try file first, then directory
         try:
-            file_content = self._get_sourcegraph_file_content(repository, path)
+            file_content = self._get_sourcegraph_file_content(repository, path, ref)
             if file_content:
                 return file_content
         except ValueError:
             pass  # File not found, try as directory
 
         try:
-            tree = self._get_sourcegraph_tree(repository, path, depth)
+            tree = self._get_sourcegraph_tree(repository, path, depth, ref)
             return tree
         except ValueError:
             # Only raise "not found" if both file and directory lookups fail
             raise ValueError("invalid arguments the given path or repository does not exist")
 
-    def _get_sourcegraph_file_content(self, repo_name: str, path: str) -> Optional[str]:
+    def _get_sourcegraph_file_content(self, repo_name: str, path: str, ref: str = "HEAD") -> Optional[str]:
         """Get file content from Sourcegraph."""
         query = """
-        query GetFileContent($name: String!, $path: String!) {
+        query GetFileContent($name: String!, $path: String!, $rev: String!) {
             repository(name: $name) {
-                commit(rev: "HEAD") {
+                commit(rev: $rev) {
                     file(path: $path) {
                         path
                         name
@@ -91,7 +101,7 @@ class SourcegraphContentFetcher(ContentFetcherProtocol):
         }
         """
 
-        variables = {"name": repo_name, "path": path}
+        variables = {"name": repo_name, "path": path, "rev": ref}
         headers = {
             "Content-Type": "application/json",
         }
@@ -131,13 +141,13 @@ class SourcegraphContentFetcher(ContentFetcherProtocol):
         except (requests.exceptions.RequestException, json.JSONDecodeError):
             raise ValueError("invalid arguments the given path or repository does not exist")
 
-    def _get_sourcegraph_tree(self, repo_name: str, path: str, depth: int) -> str:
+    def _get_sourcegraph_tree(self, repo_name: str, path: str, depth: int, ref: str = "HEAD") -> str:
         """Get directory tree from Sourcegraph."""
         query = """
-        query GetRepositoryTree($name: String!, $path: String = ".") {
+        query GetRepositoryTree($name: String!, $path: String = ".", $rev: String!) {
             repository(name: $name) {
                 name
-                commit(rev: "HEAD") {
+                commit(rev: $rev) {
                     message
                     tree(path: $path) {
                         entries {
@@ -157,7 +167,7 @@ class SourcegraphContentFetcher(ContentFetcherProtocol):
         }
         """
 
-        variables = {"name": repo_name, "path": path}
+        variables = {"name": repo_name, "path": path, "rev": ref}
         headers = {
             "Content-Type": "application/json",
         }
