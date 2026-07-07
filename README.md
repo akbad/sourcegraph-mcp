@@ -7,9 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/docker-ready-blue.svg)](Dockerfile)
 
-***Contents:***
-
-- [What this is](#what-this-is)
+- [What is this?](#what-is-this)
   - [Features](#features)
 - [Quickstart](#quickstart)
   - [Prerequisites](#prerequisites)
@@ -27,7 +25,7 @@
 - [Development](#development)
   - [Linting and formatting](#linting-and-formatting)
 
-## What this is
+## What is this?
 
 This MCP server integrates with [Sourcegraph](https://sourcegraph.com/), a universal code search platform that enables searching across multiple repositories and codebases. It provides powerful search capabilities with advanced query syntax, making it ideal for AI assistants that need to find and understand code patterns across large codebases.
 
@@ -40,7 +38,7 @@ This MCP server integrates with [Sourcegraph](https://sourcegraph.com/), a unive
 - **Repository discovery**: Find repositories by name and explore their structure
 - **Content fetching**: Browse repository files and directories
 - **AI integration**: Designed for LLM integration with guided search prompts
-- **Python 3.10+ compatible**: Fully tested and working on Python 3.10, 3.11, and 3.12+
+- Fully tested and working on Python **3.10+**
 
 ## Quickstart
 
@@ -60,11 +58,11 @@ Server configuration is done **via environment variables**. You can either:
 - Add these to a `.env` file in this repo (using [`.env.sample`](.env.sample) as a template)
 - Prepend them to the server launch command
 
-#### <ins>Required</ins> values
+#### <ins>Mandatory</ins> values 
 
 > [!IMPORTANT]
 >
-> You must set the following config values:
+> The following config values **must be set:**
 > 
 > - `SRC_ENDPOINT`: URL pointing to the desired Sourcegraph instance (e.g., https://sourcegraph.com)
 
